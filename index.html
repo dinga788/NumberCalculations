@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧮</text></svg>">
+    <title>NumberCalc</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #9ea7bb, #4c6687);
+            color: #333;
+            min-height: 1080px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 10px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(110, 69, 226, 0.1) 0%, transparent 25%),
+                radial-gradient(circle at calc(100% - var(--x, 50%)) calc(100% - var(--y, 50%)), rgba(136, 211, 206, 0.1) 0%, transparent 25%);
+            pointer-events: none;
+            z-index: -1;
+            transition: background 0.3s ease;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            color: white;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .ios-card {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .ios-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at center, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 60%);
+            transform: rotate(15deg);
+            pointer-events: none;
+        }
+        
+        .task-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .task-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-size: 18px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .task-icon::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            width: 60px;
+            height: 60px;
+            background: radial-gradient(circle at center, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 70%);
+        }
+        
+        .task-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .input-label {
+            display: block;
+            margin-bottom: 8px;
+            margin-top: 20px;
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .ios-input {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            border: none;
+            background: rgba(255, 255, 255, 0.6);
+            font-size: 16px;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(5px);
+            transition: all 0.3s ease;
+        }
+        
+        .ios-input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.8);
+            box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.3);
+        }
+        
+        .ios-button {
+            background: rgba(0, 122, 255, 0.9);
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 10px rgba(0, 122, 255, 0.3);
+            backdrop-filter: blur(5px);
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+        
+        .ios-button::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at center, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 60%);
+            transform: rotate(15deg);
+            transition: all 0.3s ease;
+            opacity: 0;
+        }
+        
+        .ios-button:hover {
+            background: rgba(0, 122, 255, 1);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 122, 255, 0.4);
+        }
+        
+        .ios-button:hover::before {
+            opacity: 1;
+        }
+        
+        .ios-button:active {
+            transform: translateY(0);
+        }
+
+        .ios-button1 {
+            margin-top: 20px;
+            background: rgba(0, 122, 255, 0.9);
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 10px rgba(0, 122, 255, 0.3);
+            backdrop-filter: blur(5px);
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+        
+        .ios-button1::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at center, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 60%);
+            transform: rotate(15deg);
+            transition: all 0.3s ease;
+            opacity: 0;
+        }
+        
+        .ios-button1:hover {
+            background: rgba(0, 122, 255, 1);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 122, 255, 0.4);
+        }
+        
+        .ios-button1:hover::before {
+            opacity: 1;
+        }
+        
+        .ios-button1:active {
+            transform: translateY(0);
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 12px;
+            font-size: 16px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(5px);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .result::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            left: -20px;
+            width: 140%;
+            height: 140%;
+            background: radial-gradient(circle at center, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0) 60%);
+            transform: rotate(15deg);
+            pointer-events: none;
+        }
+        
+        .result-content {
+            line-height: 1.5;
+            padding: 8px;
+        }
+        
+        .result-value {
+            font-weight: 700;
+            color: #007AFF;
+            font-size: 18px;
+            margin: 0 2px;
+        }
+        
+        .random-number {
+            color: #FF3B30;
+            font-weight: 700;
+            margin: 0 2px;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .ios-card {
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+        
+        .ios-card:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .ios-card:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        @media (max-width: 600px) {
+            body {
+                padding: 10px 5px;
+            }
+            
+            .header h1 {
+                font-size: 24px;
+            }
+            
+            .ios-card {
+                padding: 15px;
+                margin-bottom: 15px;
+            }
+            
+            .result-content {
+                font-size: 14px;
+            }
+            
+            .task-title {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>NumberCalc</h1>
+            <p>Три задачи для работы с числами</p>
+        </div>
+        
+        <div class="ios-card">
+            <div class="task-header">
+                <div class="task-icon" style="background: linear-gradient(135deg, #FF2D95, #FF6433);">
+                    <i class="fas fa-sort-amount-up-alt"></i>
+                </div>
+                <h2 class="task-title">Сумма четных чисел</h2>
+            </div>
+            <p>Вычислить сумму всех четных чисел в диапазоне от M до N включительно.</p>
+            
+            <div class="input-group">
+                <label class="input-label">Число M:</label>
+                <input type="number" id="m" class="ios-input" placeholder="Введите число M">
+            </div>
+            
+            <div class="input-group">
+                <label class="input-label">Число N:</label>
+                <input type="number" id="n" class="ios-input" placeholder="Введите число N">
+            </div>
+            
+            <button class="ios-button" onclick="calculateEvenSum()">
+                <i class="fas fa-calculator"></i> Вычислить сумму
+            </button>
+            
+            <div class="result" id="result1">
+                <div class="result-content">Результат появится здесь</div>
+            </div>
+        </div>
+        
+        <div class="ios-card">
+            <div class="task-header">
+                <div class="task-icon" style="background: linear-gradient(135deg, #5856D6, #AF52DE);">
+                    <i class="fas fa-list-ol"></i>
+                </div>
+                <h2 class="task-title">Числа от A до B</h2>
+            </div>
+            <p>Вывести числа от A до B (включительно), разделенные пробелами.</p>
+            
+            <div class="input-group">
+                <label class="input-label">Число A:</label>
+                <input type="number" id="a" class="ios-input" placeholder="Введите число A">
+            </div>
+            
+            <div class="input-group">
+                <label class="input-label">Число B:</label>
+                <input type="number" id="b" class="ios-input" placeholder="Введите число B">
+            </div>
+            
+            <button class="ios-button" onclick="displayNumbers()">
+                <i class="fas fa-list"></i> Показать числа
+            </button>
+            
+            <div class="result" id="result2">
+                <div class="result-content">Результат появится здесь</div>
+            </div>
+        </div>
+        
+        <div class="ios-card">
+            <div class="task-header">
+                <div class="task-icon" style="background: linear-gradient(135deg, #34C759, #00C7BE);">
+                    <i class="fas fa-random"></i>
+                </div>
+                <h2 class="task-title">Сумма цифр случайного числа</h2>
+            </div>
+            <p>Вычислить сумму цифр случайного числа в диапазоне от 100 до 10000.</p>
+            
+            <button class="ios-button1" onclick="calculateRandomSum()">
+                <i class="fas fa-dice"></i> Сгенерировать и вычислить
+            </button>
+            
+            <div class="result" id="result3">
+                <div class="result-content">Результат появится здесь</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function calculateEvenSum() {
+            const m = parseInt(document.getElementById('m').value);
+            const n = parseInt(document.getElementById('n').value);
+            
+            if (isNaN(m) || isNaN(n)) {
+                alert("Пожалуйста, введите оба числа!");
+                return;
+            }
+
+            if ( (m || n) < 0 ) {
+                alert("Числа должны быть положительными!");
+                return;
+            }
+            
+            let start = Math.min(m, n);
+            let end = Math.max(m, n);
+            let sum = 0;
+            
+            if (start === end) {
+                if (start % 2 === 0) {
+                    sum = start;
+                }
+            } else {
+                for (let i = start; i <= end; i++) {
+                    if (i % 2 === 0) {
+                        sum += i;
+                    }
+                }
+            }
+            
+            document.getElementById('result1').innerHTML = 
+                `<div class="result-content">Сумма четных чисел от <span class="result-value">${start}</span> до <span class="result-value">${end}</span> равна: <span class="result-value">${sum}</span></div>`;
+        }
+        
+        function displayNumbers() {
+            const a = parseInt(document.getElementById('a').value);
+            const b = parseInt(document.getElementById('b').value);
+            
+            if (isNaN(a) || isNaN(b)) {
+                alert("Пожалуйста, введите оба числа!");
+                return;
+            }
+            
+            let start = Math.min(a, b);
+            let end = Math.max(a, b);
+            let numbers = [];
+            
+            for (let i = start; i <= end; i++) {
+                numbers.push(i);
+            }
+            
+            document.getElementById('result2').innerHTML = 
+                `<div class="result-content">Числа от <span class="result-value">${start}</span> до <span class="result-value">${end}</span>: <span class="result-value">${numbers.join(' ')}</span></div>`;
+        }
+        
+        function calculateRandomSum() {
+            const randomNum = Math.floor(Math.random() * (10000 - 100 + 1)) + 100;
+            
+            const digits = randomNum.toString().split('');
+            
+            let sum = 0;
+            for (let digit of digits) {
+                sum += parseInt(digit);
+            }
+            
+            document.getElementById('result3').innerHTML = 
+                `<div class="result-content">Случайное число: <span class="random-number">${randomNum}</span>. Сумма его цифр: <span class="result-value">${sum}</span></div>`;
+        }
+
+        document.addEventListener('mousemove', function(e) {
+            const x = e.clientX / window.innerWidth * 100;
+            const y = e.clientY / window.innerHeight * 100;
+            document.body.style.setProperty('--x', x + '%');
+            document.body.style.setProperty('--y', y + '%');
+        });
+    </script>
+</body>
+</html>
